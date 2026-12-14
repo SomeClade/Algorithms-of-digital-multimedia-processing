@@ -12,7 +12,7 @@ else:
 def main():
     prepare_environment(__file__)
 
-    original = load_image("images/coins.jpg")
+    original = load_image("images/apples.webp")
 
     gray = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
     smoothed = cv2.GaussianBlur(gray, (3, 3), 0)
@@ -20,8 +20,6 @@ def main():
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel, iterations=2)
 
-    # Положительный distanceTransform имеет максимумы в центрах монет.
-    # У отрицательной карты эти же точки являются локальными минимумами.
     distance = cv2.distanceTransform(opened, cv2.DIST_L2, 5)
     _, foreground = cv2.threshold(distance, 0.7 * distance.max(), 255, cv2.THRESH_BINARY)
     foreground = foreground.astype(np.uint8)
@@ -32,7 +30,7 @@ def main():
     unknown = cv2.subtract(expanded, foreground)
 
     marker_count, markers = cv2.connectedComponents(foreground)
-    markers = markers + 1  # Фон: 1; монеты: 2, 3, ...
+    markers = markers + 1
     markers[unknown > 0] = 0
     initial_markers = markers.copy()
     cv2.watershed(cv2.cvtColor(smoothed, cv2.COLOR_GRAY2BGR), markers)

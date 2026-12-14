@@ -21,6 +21,13 @@ def otsu_threshold(image, inverse=False):
     return cv2.threshold(image, 0, 255, mode + cv2.THRESH_OTSU)
 
 
+def fill_holes(mask):
+    flooded = cv2.copyMakeBorder(mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    cv2.floodFill(flooded, None, (0, 0), 255)
+    holes = cv2.bitwise_not(flooded)[1:-1, 1:-1]
+    return cv2.bitwise_or(mask, holes)
+
+
 def save_images(prefix, images):
     for name, image in images.items():
         cv2.imwrite(f"results/{prefix}_{name}.png", image)

@@ -1,0 +1,10 @@
+FROM python:3.11-slim-bookworm
+
+RUN python -m pip install --no-cache-dir "tensorflow-cuda13[and-cuda]==2.22.0" "matplotlib==3.11.2"
+
+ENV MPLBACKEND=Agg \
+    PYTHONDONTWRITEBYTECODE=1 \
+    TF_FORCE_GPU_ALLOW_GROWTH=true \
+    TF_CPP_MIN_LOG_LEVEL=2
+
+WORKDIR /app
